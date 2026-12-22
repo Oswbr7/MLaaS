@@ -1,0 +1,1 @@
+# TODO: dependencias del trainer (pandas, scikit-learn, mlflow, boto3, etc.)

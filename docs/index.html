@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLaaS — Documentación del Proyecto</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --panel: #ffffff;
+    --text: #1a2332;
+    --muted: #5b6b82;
+    --accent: #2563eb;
+    --accent-2: #7c3aed;
+    --border: #dde4ee;
+    --code-bg: #eef2f8;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --shadow: 0 2px 10px rgba(20, 30, 60, .07);
+  }
+  [data-theme="dark"] {
+    --bg: #0d1420;
+    --panel: #151f30;
+    --text: #e6edf7;
+    --muted: #93a4bd;
+    --accent: #60a5fa;
+    --accent-2: #a78bfa;
+    --border: #26344d;
+    --code-bg: #1b2740;
+    --shadow: 0 2px 10px rgba(0, 0, 0, .35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  /* ===== Layout ===== */
+  .layout { display: flex; min-height: 100vh; }
+  aside {
+    width: 250px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 1.2rem 1rem;
+  }
+  aside h1 {
+    font-size: 1.25rem;
+    margin-bottom: .25rem;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  aside .version { font-size: .75rem; color: var(--muted); margin-bottom: 1.2rem; }
+  nav a {
+    display: block;
+    padding: .45rem .6rem;
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: .9rem;
+    margin-bottom: 2px;
+  }
+  nav a:hover { background: var(--code-bg); color: var(--text); }
+  nav a.active { background: var(--code-bg); color: var(--accent); font-weight: 600; }
+  main { flex: 1; padding: 2rem 2.5rem 5rem; max-width: 980px; }
+  section { margin-bottom: 3.5rem; scroll-margin-top: 1.5rem; }
+  h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+    padding-bottom: .5rem;
+    border-bottom: 2px solid var(--border);
+  }
+  h3 { font-size: 1.15rem; margin: 1.5rem 0 .6rem; }
+  p { margin-bottom: .8rem; color: var(--text); }
+  ul, ol { margin: 0 0 1rem 1.4rem; }
+  li { margin-bottom: .35rem; }
+  code {
+    background: var(--code-bg);
+    padding: .15rem .45rem;
+    border-radius: 6px;
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: .85em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+    font-size: .85rem;
+    line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 1.2rem; font-size: .9rem; }
+  th, td { border: 1px solid var(--border); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); }
+  .badge {
+    display: inline-block;
+    font-size: .7rem;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .badge.todo { background: rgba(217,119,6,.15); color: var(--warn); }
+  .badge.done { background: rgba(22,163,74,.15); color: var(--ok); }
+  .badge.info { background: rgba(37,99,235,.15); color: var(--accent); }
+  /* ===== Componentes ===== */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.2rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .grid { display: grid; gap: 1rem; }
+  .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--panel);
+    border-radius: 0 10px 10px 0;
+    padding: .8rem 1rem;
+    margin-bottom: 1rem;
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    font-size: .92rem;
+  }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.ok { border-left-color: var(--ok); }
+  /* Acordeones de decisiones técnicas */
+  details.decision {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: .8rem;
+    box-shadow: var(--shadow);
+  }
+  details.decision summary {
+    cursor: pointer;
+    padding: .9rem 1.1rem;
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+  }
+  details.decision summary::before {
+    content: "▸";
+    color: var(--accent);
+    transition: transform .2s;
+    display: inline-block;
+  }
+  details.decision[open] summary::before { transform: rotate(90deg); }
+  details.decision .body { padding: 0 1.1rem 1.1rem; }
+  .dec-label {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--muted);
+    font-weight: 700;
+    margin: .8rem 0 .25rem;
+  }
+  /* Flujo paso a paso */
+  .flow-steps { display: flex; flex-direction: column; gap: 0; }
+  .flow-step {
+    display: flex;
+    gap: 1rem;
+    padding: .9rem 1rem;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .flow-step:first-child { border-radius: 12px 12px 0 0; }
+  .flow-step:last-child { border-radius: 0 0 12px 12px; }
+  .flow-step + .flow-step { border-top: none; }
+  .flow-step:hover { background: var(--code-bg); }
+  .flow-step .num {
+    flex-shrink: 0;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .85rem;
+  }
+  .flow-step .detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .3s ease;
+    color: var(--muted);
+    font-size: .9rem;
+  }
+  .flow-step.open .detail { max-height: 300px; margin-top: .4rem; }
+  /* Roadmap */
+  .roadmap-item {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    padding: .6rem .8rem;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 10px;
+    margin-bottom: .5rem;
+    cursor: pointer;
+  }
+  .roadmap-item:hover { background: var(--code-bg); }
+  .roadmap-item input { margin-top: .35rem; accent-color: var(--accent); transform: scale(1.2); cursor: pointer; }
+  .roadmap-item.done label { text-decoration: line-through; color: var(--muted); }
+  .roadmap-item label { cursor: pointer; }
+  .roadmap-item .phase {
+    font-size: .7rem; color: var(--muted); display: block; text-transform: uppercase; letter-spacing: .04em;
+  }
+  .progress-bar {
+    height: 10px;
+    background: var(--code-bg);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 1.2rem;
+    border: 1px solid var(--border);
+  }
+  .progress-bar > div {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width .3s ease;
+  }
+  /* Header fijo */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+  .topbar .actions { display: flex; gap: .5rem; }
+  button.btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: .45rem .9rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: .85rem;
+    font-family: inherit;
+  }
+  button.btn:hover { border-color: var(--accent); color: var(--accent); }
+  .diagram-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .svg-label { font-family: "Segoe UI", sans-serif; }
+  @media (max-width: 860px) {
+    .layout { flex-direction: column; }
+    aside { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+    main { padding: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- ============ SIDEBAR ============ -->
+  <aside>
+    <h1>MLaaS</h1>
+    <div class="version">Plataforma ML as a Service · v0.1 (esqueleto)</div>
+    <nav id="nav">
+      <a href="#vision">1. Visión general</a>
+      <a href="#arquitectura">2. Arquitectura</a>
+      <a href="#como-funciona">3. Cómo funciona</a>
+      <a href="#decisiones">4. Decisiones técnicas</a>
+      <a href="#tecnologias">5. Tecnologías</a>
+      <a href="#modulos">6. Módulos del proyecto</a>
+      <a href="#conceptos-k8s">7. Conceptos de Kubernetes</a>
+      <a href="#conceptos-mlops">8. Conceptos de MLOps</a>
+      <a href="#roadmap">9. Roadmap de desarrollo</a>
+      <a href="#glosario">10. Glosario</a>
+    </nav>
+  </aside>
+
+  <!-- ============ CONTENIDO ============ -->
+  <main>
+    <div class="topbar">
+      <span class="badge info">📘 Documentación viva — se actualiza con el desarrollo</span>
+      <div class="actions">
+        <button class="btn" id="themeBtn">🌙 Tema oscuro</button>
+      </div>
+    </div>
+
+    <!-- 1. VISIÓN GENERAL -->
+    <section id="vision">
+      <h2>1. Visión general</h2>
+      <p>
+        <strong>MLaaS (Machine Learning as a Service)</strong> es una plataforma inspirada en servicios gestionados
+        como <em>Amazon SageMaker</em> o <em>Google Vertex AI</em>: permite a un usuario <strong>subir un dataset</strong>,
+        <strong>lanzar un trabajo de entrenamiento</strong>, <strong>registrar el modelo resultante</strong> y
+        <strong>desplegarlo como un endpoint de inferencia</strong>, todo mediante una API REST y una interfaz web mínima.
+      </p>
+      <div class="callout">
+        <strong>Objetivo educativo:</strong> demostrar dominio del ciclo completo de MLOps — contenedores, orquestación
+        con Kubernetes, almacenamiento tipo S3 simulado, colas de mensajería, registro de modelos y serving —
+        usando exclusivamente herramientas locales (kind, MinIO, LocalStack).
+      </div>
+      <h3>Qué hace la plataforma</h3>
+      <ul>
+        <li>📤 <strong>Gestión de datasets</strong> — subida de CSV a un bucket S3-compatible (MinIO).</li>
+        <li>⚙️ <strong>Jobs de entrenamiento</strong> — se encolan en SQS (LocalStack) y se ejecutan como <em>Kubernetes Jobs</em> efímeros.</li>
+        <li>📦 <strong>Registro de modelos</strong> — MLflow guarda parámetros, métricas y artifacts de cada entrenamiento.</li>
+        <li>🚀 <strong>Despliegue de modelos</strong> — la API crea automáticamente un <em>Deployment + Service</em> de Kubernetes que sirve el modelo.</li>
+        <li>🔮 <strong>Inferencia</strong> — peticiones HTTP contra el modelo desplegado, ruteadas por la API.</li>
+        <li>🖥️ <strong>UI mínima</strong> — interfaz Streamlit para ejecutar todo el flujo sin usar curl.</li>
+      </ul>
+      <h3>Principios de diseño</h3>
+      <table>
+        <tr><th>Principio</th><th>Aplicación en el proyecto</th></tr>
+        <tr><td>Desacoplamiento</td><td>Cada etapa (ingesta, entrenamiento, serving) es un servicio/contenedor independiente, comunicados por colas y S3.</td></tr>
+        <tr><td>Infra como código</td><td>Toda la infraestructura de Kubernetes está en manifiestos YAML versionables (<code>k8s/</code>).</td></tr>
+        <tr><td>Reproducibilidad</td><td>MLflow registra dataset, hiperparámetros, métricas y versión exacta del código/artifact.</td></tr>
+        <tr><td>Escalabilidad horizontal</td><td>Serving y API son Deployments replicables; el trainer escala lanzando más Jobs.</td></tr>
+        <tr><td>Cloud-agnostic</td><td>Se usa el SDK S3 (boto3) y SQS: migrar a AWS real solo cambia endpoints y credenciales.</td></tr>
+      </table>
+    </section>
+
+    <!-- 2. ARQUITECTURA -->
+    <section id="arquitectura">
+      <h2>2. Arquitectura</h2>
+      <p>El sistema corre íntegramente dentro de un clúster <strong>kind</strong> (Kubernetes en Docker) en la máquina local. Todo lo que en producción sería AWS, aquí está simulado con MinIO y LocalStack.</p>
+      <div class="diagram-box">
+        <svg viewBox="0 0 920 480" width="100%" role="img" aria-label="Diagrama de arquitectura MLaaS">
+          <!-- Cluster kind -->
+          <rect x="10" y="10" width="900" height="460" rx="14" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="8 5"/>
+          <text x="30" y="38" class="svg-label" font-size="15" font-weight="700" fill="var(--accent)">kind cluster — Kubernetes local (namespace: mlaas)</text>
+
+          <!-- UI -->
+          <rect x="40" y="70" width="150" height="70" rx="10" fill="var(--code-bg)" stroke="var(--border)"/>
+          <text x="115" y="100" text-anchor="middle" class="svg-label" font-size="13" font-weight="600" fill="var(--text)">UI Streamlit</text>
+          <text x="115" y="120" text-anchor="middle" class="svg-label" font-size="11" fill="var(--muted)">:8501</text>
+
+          <!-- API -->
+          <rect x="250" y="70" width="180" height="70" rx="10" fill="var(--code-bg)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="340" y="100" text-anchor="middle" class="svg-label" font-size="13" font-weight="700" fill="var(--text)">API FastAPI</text>
+          <text x="340" y="120" text-anchor="middle" class="svg-label" font-size="11" fill="var(--muted)">routers + worker/poller</text>
+
+          <!-- SQS -->
+          <rect x="480" y="70" width="160" height="70" rx="10" fill="var(--code-bg)" stroke="var(--border)"/>
+          <text x="560" y="100" text-anchor="middle" class="svg-label" font-size="13" font-weight="600" fill="var(--text)">SQS (LocalStack)</text>
+          <text x="560" y="120" text-anchor="middle" class="svg-label" font-size="11" fill="var(--muted)">cola de jobs</text>
+
+          <!-- K8s Job -->
+          <rect x="480" y="210" width="200" height="80" rx="10" fill="var(--code-bg)" stroke="var(--accent-2)" stroke-width="2"/>
+          <text x="580" y="240" text-anchor="middle" class="svg-label" font-size="13" font-weight="700" fill="var(--text)">Trainer Job (efímero)</text>
+          <text x="580" y="260" text-anchor="middle" class="svg-label" font-size="11" fill="var(--muted)">imagen mlaas-trainer</text>
+          <text x="580" y="276" text-anchor="middle" class="svg-label" font-size="11" fill="var(--muted)">scikit-learn</text>
+
+          <!-- MLflow -->
+          <rect x="730" y="70" width="150" height="70" rx="10" fill="var(--code-bg)" stroke="var(--border)"/>
+          <text x="805" y="100" text-anchor="middle" class="svg-label" font-size="13" font-weight="600" fill="var(--text)">MLflow</text>
+          <text x="805" y="120" text-anchor="middle" class="svg-label" font-size="11" fill="var(--muted)">registry de modelos</text>
+
+          <!-- Serving -->
+          <rect x="250" y="330" width="180" height="70" rx="10" fill="var(--code-bg)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="340" y="360" text-anchor="middle" class="svg-label" font-size="13" font-weight="700" fill="var(--text)">Serving Deployment</text>
+          <text x="340" y="380" text-anchor="middle" class="svg-label" font-size="11" fill="var(--muted)">imagen mlaas-serving · /predict</text>
+
+          <!-- MinIO -->
+          <rect x="480" y="330" width="200" height="70" rx="10" fill="var(--code-bg)" stroke="var(--border)"/>
+          <text x="580" y="360" text-anchor="middle" class="svg-label" font-size="13" font-weight="600" fill="var(--text)">MinIO (S3 simulado)</text>
+          <text x="580" y="380" text-anchor="middle" class="svg-label" font-size="11" fill="var(--muted)">datasets + artifacts</text>
+
+          <!-- Flechas -->
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L8,3 L0,6 Z" fill="var(--muted)"/>
+            </marker>
+          </defs>
+          <line x1="190" y1="105" x2="250" y2="105" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="430" y1="105" x2="480" y2="105" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="560" y1="140" x2="580" y2="210" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="680" y1="250" x2="750" y2="140" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="580" y1="290" x2="580" y2="330" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="430" y1="365" x2="480" y2="365" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="340" y1="330" x2="340" y2="140" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+          <text x="352" y="235" class="svg-label" font-size="10" fill="var(--muted)">crea Deployment</text>
+        </svg>
+      </div>
+      <div class="callout">
+        <strong>Lectura del diagrama:</strong> la UI solo habla con la API. La API es el <em>control plane</em>:
+        escribe en S3/MinIO, encola en SQS, crea recursos en Kubernetes (Jobs y Deployments vía RBAC) y consulta MLflow.
+        El flujo de datos (datasets y modelos) va siempre por MinIO.
+      </div>
+    </section>
+
+    <!-- 3. CÓMO FUNCIONA -->
+    <section id="como-funciona">
+      <h2>3. Cómo funciona — flujo end-to-end</h2>
+      <p>Haz clic en cada paso para ver el detalle técnico.</p>
+      <div class="flow-steps" id="flow">
+        <div class="flow-step"><span class="num">1</span><div><strong>Subir dataset</strong><div class="detail">El cliente (UI o curl) hace <code>POST /datasets</code> con un CSV. La API usa boto3 para subirlo al bucket <code>datasets/</code> de MinIO. Respuesta: <code>dataset_key</code> que identifica el objeto.</div></div></div>
+        <div class="flow-step"><span class="num">2</span><div><strong>Crear job de entrenamiento</strong><div class="detail"><code>POST /jobs</code> recibe dataset_key, nombre del modelo, algoritmo, columna target e hiperparámetros. La API valida el payload y publica el mensaje en la cola SQS de LocalStack. Responde inmediatamente con un <code>job_id</code> (procesamiento asíncrono).</div></div></div>
+        <div class="flow-step"><span class="num">3</span><div><strong>Encolado → K8s Job</strong><div class="detail">El <code>worker/poller.py</code> (bucle dentro de la API) recibe el mensaje de SQS y usa el cliente de Kubernetes para crear un <strong>Job</strong> efímero en el namespace <code>mlaas</code>, con las credenciales y el dataset inyectados como variables de entorno. Borra el mensaje de la cola solo si el Job se creó correctamente.</div></div></div>
+        <div class="flow-step"><span class="num">4</span><div><strong>Entrenamiento</strong><div class="detail">El contenedor del trainer descarga el CSV de MinIO con pandas, entrena (por defecto un RandomForestClassifier de scikit-learn), calcula métricas (accuracy, f1…) y registra todo en MLflow: parámetros, métricas y el modelo serializado como artifact.</div></div></div>
+        <div class="flow-step"><span class="num">5</span><div><strong>Modelo registrado</strong><div class="detail">MLflow asigna un <code>run_id</code>. El modelo queda disponible como <code>runs:/&lt;run_id&gt;/model</code>. <code>GET /models</code> lista los runs para que el usuario elija cuál desplegar.</div></div></div>
+        <div class="flow-step"><span class="num">6</span><div><strong>Despliegue</strong><div class="detail"><code>POST /deployments</code> con el <code>model_uri</code>. La API crea un <strong>Deployment</strong> con la imagen <code>mlaas-serving</code> (que recibe el MODEL_URI por env var) y un <strong>Service</strong> ClusterIP con nombre predecible: <code>serving-&lt;deployment&gt;</code>.</div></div></div>
+        <div class="flow-step"><span class="num">7</span><div><strong>Serving e inferencia</strong><div class="detail">El pod de serving arranca, carga el modelo desde MLflow y expone <code>/predict</code>. El cliente llama <code>POST /inference/&lt;nombre&gt;</code> y la API actúa de proxy hacia el Service interno, devolviendo las predicciones.</div></div></div>
+      </div>
+    </section>
+
+    <!-- 4. DECISIONES TÉCNICAS -->
+    <section id="decisiones">
+      <h2>4. Decisiones técnicas</h2>
+      <p>Cada decisión documenta el <em>contexto</em>, las <em>alternativas</em> evaluadas, la <em>decisión</em> y sus <em>trade-offs</em>. Despliega cada tarjeta.</p>
+
+      <details class="decision" open>
+        <summary>⚙️ Python + FastAPI como backend</summary>
+        <div class="body">
+          <div class="dec-label">Contexto</div>
+          <p>La plataforma orquesta trabajos de machine learning, por lo que el ecosistema del lenguaje importa tanto como el framework web.</p>
+          <div class="dec-label">Alternativas</div>
+          <ul><li><strong>Node.js (Express/Fastify):</strong> excelente para I/O, pero su ecosistema de ML (tensorflow.js, onnxruntime-node) es limitado para entrenamiento clásico.</li>
+          <li><strong>Java/Spring:</strong> robusto pero verbose; MLflow y scikit-learn no son nativos.</li>
+          <li><strong>Go:</strong> ideal para infraestructura, pobre para ciencia de datos.</li></ul>
+          <div class="dec-label">Decisión</div>
+          <p><strong>Python 3.13 + FastAPI.</strong></p>
+          <div class="dec-label">Justificación y trade-offs</div>
+          <p>FastAPI ofrece validación automática con Pydantic, documentación OpenAPI en <code>/docs</code> sin esfuerzo y async nativo — perfecto para un control plane que hace muchas llamadas de red (S3, SQS, K8s API). Al ser Python, el trainer y el serving comparten lenguaje y librerías con la API. Trade-off: el rendimiento por request es menor que Go, irrelevante para un control plane.</p>
+        </div>
+      </details>
+
+      <details class="decision">
+        <summary>☸️ Kubernetes con kind (en vez de Minikube o Docker Compose puro)</summary>
+        <div class="body">
+          <div class="dec-label">Contexto</div>
+          <p>El corazón del proyecto es demostrar orquestación real: Jobs efímeros de entrenamiento, Deployments de serving y RBAC.</p>
+          <div class="dec-label">Alternativas</div>
+          <ul><li><strong>Minikube:</strong> VM pesada en Windows; más lento arrancando.</li>
+          <li><strong>Docker Compose:</strong> no tiene Jobs, Deployments, HPA ni RBAC — el proyecto perdería su objetivo central.</li>
+          <li><strong>k3s/k3d:</strong> excelente alternativa; kind ya estaba instalado y es el estándar para testing de K8s.</li></ul>
+          <div class="dec-label">Decisión</div>
+          <p><strong>kind v0.33</strong>, clúster definido en <code>k8s/kind-config.yaml</code> con puertos mapeados a localhost.</p>
+          <div class="dec-label">Justificación y trade-offs</div>
+          <p>kind corre K8s real dentro de contenedores Docker: los manifiestos son 100% transferibles a cualquier clúster productivo (EKS, GKE, AKS). Permite cargar imágenes locales con <code>kind load docker-image</code>, clave para desarrollo sin registry. Trade-off: al ser un solo nodo, no se pueden demostrar features multi-nodo (affinities, pod anti-affinity).</p>
+        </div>
+      </details>
+
+      <details class="decision">
+        <summary>🗄️ MinIO + LocalStack como "nube simulada"</summary>
+        <div class="body">
+          <div class="dec-label">Contexto</div>
+          <p>Sin cuenta de AWS, se necesita simular S3 (almacenamiento de datasets/artifacts) y SQS (cola de jobs) con APIs compatibles.</p>
+          <div class="dec-label">Alternativas</div>
+          <ul><li><strong>Solo MinIO:</strong> más ligero, pero sin cola de mensajería — habría que usar Redis/RabbitMQ, rompiendo la paridad con AWS.</li>
+          <li><strong>Solo LocalStack:</strong> incluye S3 y SQS, pero su S3 es menos estable para objetos grandes en el tier gratuito.</li></ul>
+          <div class="dec-label">Decisión</div>
+          <p><strong>MinIO</strong> para S3 (datasets y artifacts, objetos potencialmente grandes) + <strong>LocalStack</strong> solo para SQS (cola de jobs).</p>
+          <div class="dec-label">Justificación y trade-offs</div>
+          <p>MinIO es el S3-compatible más fiable y rápido localmente. LocalStack da una API SQS real para practicar el patrón <em>producer/consumer</em> con boto3. Ambos usan el SDK oficial de AWS, así que migrar a la nube real solo cambia endpoints y credenciales (<em>cloud-agnostic por diseño</em>). Trade-off: dos servicios a mantener en lugar de uno.</p>
+        </div>
+      </details>
+
+      <details class="decision">
+        <summary>📦 MLflow como registro de modelos</summary>
+        <div class="body">
+          <div class="dec-label">Contexto</div>
+          <p>Toda plataforma MLOps necesita un "model registry": versionar modelos, asociarlos a sus métricas y poder cargarlos en serving.</p>
+          <div class="dec-label">Alternativas</div>
+          <ul><li><strong>Guardar pickles en S3 a mano:</strong> sin trazabilidad de métricas/parámetros; cada serving necesitaría lógica de descarga custom.</li>
+          <li><strong>BentoML:</strong> más orientado a empaquetado/serving que a tracking de experimentos.</li>
+          <li><strong>Weights &amp; Biases / SageMaker real:</strong> servicios cloud de pago, contradicen el objetivo local.</li></ul>
+          <div class="dec-label">Decisión</div>
+          <p><strong>MLflow</strong> self-hosted en el clúster (<code>k8s/mlflow.yaml</code>), con artifact store apuntando a MinIO.</p>
+          <div class="dec-label">Justificación y trade-offs</div>
+          <p>Unifica tracking de experimentos (parámetros + métricas) y model registry en un solo servicio, con API REST y clientes Python. El serving carga modelos con una sola línea: <code>mlflow.pyfunc.load_model("runs:/&lt;id&gt;/model")</code>. Trade-off: MLflow trae dependencias pesadas (SQLAlchemy, etc.) en las imágenes.</p>
+        </div>
+      </details>
+
+      <details class="decision">
+        <summary>📨 SQS + poller asíncrono (en vez de llamadas directas al crear Jobs)</summary>
+        <div class="body">
+          <div class="dec-label">Contexto</div>
+          <p>Cuando llega <code>POST /jobs</code>, hay dos formas de lanzar el entrenamiento: directamente o mediante una cola.</p>
+          <div class="dec-label">Alternativas</div>
+          <ul><li><strong>Creación directa del K8s Job desde el endpoint:</strong> más simple, pero acopla la API al tiempo de respuesta del API server, sin buffer si hay picos ni reintentos.</li>
+          <li><strong>Kafka:</strong> overkill para un proyecto de este tamaño; exige operar brokers y Zookeeper/KRaft.</li></ul>
+          <div class="dec-label">Decisión</div>
+          <p><strong>Cola SQS en LocalStack + worker poller</strong> integrado en la API.</p>
+          <div class="dec-label">Justificación y trade-offs</div>
+          <p>Introduce el patrón <em>desacoplamiento por mensajería</em>: la API responde 202 inmediatamente, el poller consume a su ritmo y SQS ofrece visibilidad/reintentos si el API server falla. Replica arquitecturas serverless reales (SQS → Lambda/EKS). Trade-off: añade un componente más y complejidad de entrega "at-least-once" (el consumer debe ser idempotente).</p>
+        </div>
+      </details>
+
+      <details class="decision">
+        <summary>🧠 scikit-learn como primer algoritmo</summary>
+        <div class="body">
+          <div class="dec-label">Contexto</div>
+          <p>El trainer debe entrenar <em>algo</em> para validar el pipeline. La elección define el peso de las imágenes y la complejidad.</p>
+          <div class="dec-label">Alternativas</div>
+          <ul><li><strong>PyTorch/TensorFlow:</strong> realistas para deep learning, pero suman ~2 GB por imagen y GPU no disponible.</li>
+          <li><strong>XGBoost/LightGBM:</strong> gran rendimiento tabular, compilación nativa complica el build multiplataforma.</li></ul>
+          <div class="dec-label">Decisión</div>
+          <p><strong>scikit-learn</strong> (RandomForestClassifier por defecto) con el dataset Iris de ejemplo, diseñando <code>train.py</code> para que aceptar otros algoritmos sea trivial.</p>
+          <div class="dec-label">Justificación y trade-offs</div>
+          <p>Imágenes ligeras (~200 MB), CPU suficiente, ciclo de entrenamiento de segundos (ideal para iterar en demos), y la API del proyecto no cambia si mañana se añade PyTorch. Trade-off: no demuestra entrenamiento distribuido ni GPU.</p>
+        </div>
+      </details>
+
+      <details class="decision">
+        <summary>🖥️ Streamlit como frontend mínimo</summary>
+        <div class="body">
+          <div class="dec-label">Contexto</div>
+          <p>Se requiere una UI para ejecutar el flujo completo sin herramientas de línea de comandos.</p>
+          <div class="dec-label">Alternativas</div>
+          <ul><li><strong>React + SPA:</strong> mejor UX, pero exige toolchain Node, build, y mantenimiento que desvía del objetivo MLOps.</li>
+          <li><strong>Swagger UI solo:</strong> gratis con FastAPI, pero no guía al usuario en el flujo.</li></ul>
+          <div class="dec-label">Decisión</div>
+          <p><strong>Streamlit</strong> en un solo archivo <code>app.py</code> que consume la API REST con <code>requests</code>.</p>
+          <div class="dec-label">Justificación y trade-offs</div>
+          <p>Un data scientist puede leer y modificar la UI entera en minutos; el widget <code>st.file_uploader</code> resuelve la subida de CSV nativamente. Trade-off: no es una SPA "de verdad"; la interactividad es limitada y cada widget rerun-ea el script.</p>
+        </div>
+      </details>
+
+      <details class="decision">
+        <summary>🔐 RBAC para que la API cree recursos en el clúster</summary>
+        <div class="body">
+          <div class="dec-label">Contexto</div>
+          <p>La API necesita permisos para crear Jobs (trainer) y Deployments + Services (serving) desde dentro del clúster.</p>
+          <div class="dec-label">Alternativas</div>
+          <ul><li><strong>Usar el service account default / cluster-admin:</strong> funciona, pero viola el principio de mínimo privilegio — cualquier pod comprometido controlaría todo el clúster.</li>
+          <li><strong>Kubeconfig montado:</strong> expone credenciales de administrador dentro del contenedor.</li></ul>
+          <div class="dec-label">Decisión</div>
+          <p><strong>ServiceAccount dedicado + Role + RoleBinding</strong> (<code>k8s/rbac.yaml</code>) con permisos solo sobre <code>jobs</code>, <code>deployments</code>, <code>services</code> en el namespace <code>mlaas</code>.</p>
+          <div class="dec-label">Justificación y trade-offs</div>
+          <p>Aplica <em>least privilege</em> tal como se haría en producción (IRSA en EKS, Workload Identity en GKE). El cliente Python <code>kubernetes</code> carga el token del ServiceAccount automáticamente vía <code>load_incluster_config()</code>. Trade-off: hay que mantener el Role al añadir nuevos tipos de recurso.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 5. TECNOLOGÍAS -->
+    <section id="tecnologias">
+      <h2>5. Tecnologías utilizadas</h2>
+      <div class="grid cols-3">
+        <div class="card"><strong>🐍 Python 3.13</strong><p style="color:var(--muted);font-size:.9rem;">Lenguaje principal. Ecosistema estándar de ML y datos.</p></div>
+        <div class="card"><strong>⚡ FastAPI</strong><p style="color:var(--muted);font-size:.9rem;">API REST del control plane. Validación Pydantic + OpenAPI auto.</p></div>
+        <div class="card"><strong>🐳 Docker</strong><p style="color:var(--muted);font-size:.9rem;">Empaquetado de los 4 servicios (api, trainer, serving, ui).</p></div>
+        <div class="card"><strong>☸️ Kubernetes + kind</strong><p style="color:var(--muted);font-size:.9rem;">Orquestación. Jobs de training, Deployments de serving, Services.</p></div>
+        <div class="card"><strong>🗄️ MinIO</strong><p style="color:var(--muted);font-size:.9rem;">S3-compatible local. Buckets: datasets y artifacts de MLflow.</p></div>
+        <div class="card"><strong>📨 LocalStack</strong><p style="color:var(--muted);font-size:.9rem;">SQS simulado. Cola de jobs entre API y worker poller.</p></div>
+        <div class="card"><strong>📦 MLflow</strong><p style="color:var(--muted);font-size:.9rem;">Tracking de experimentos y model registry.</p></div>
+        <div class="card"><strong>🧠 scikit-learn</strong><p style="color:var(--muted);font-size:.9rem;">Entrenamiento (RandomForest) y serialización del modelo.</p></div>
+        <div class="card"><strong>🖥️ Streamlit</strong><p style="color:var(--muted);font-size:.9rem;">UI mínima para operar la plataforma sin CLI.</p></div>
+        <div class="card"><strong>🤖 boto3</strong><p style="color:var(--muted);font-size:.9rem;">SDK de AWS para S3 (MinIO) y SQS (LocalStack).</p></div>
+        <div class="card"><strong>🔧 kubernetes (cliente Py)</strong><p style="color:var(--muted);font-size:.9rem;">Crea Jobs/Deployments/Services desde la API vía RBAC.</p></div>
+        <div class="card"><strong>📋 PowerShell scripts</strong><p style="color:var(--muted);font-size:.9rem;">setup/teardown/build-images para operar el clúster kind.</p></div>
+      </div>
+    </section>
+
+    <!-- 6. MÓDULOS -->
+    <section id="modulos">
+      <h2>6. Módulos del proyecto</h2>
+      <p>Mapa de cada archivo a su responsabilidad y su estado actual de desarrollo:</p>
+      <table>
+        <tr><th>Ruta</th><th>Responsabilidad</th><th>Estado</th></tr>
+        <tr><td><code>services/api/app/main.py</code></td><td>Entrypoint FastAPI: registra routers y arranca el poller.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/config.py</code></td><td>Configuración por variables de entorno (endpoints, credenciales).</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/routers/datasets.py</code></td><td>POST/GET /datasets — subida y listado de CSVs en MinIO.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/routers/jobs.py</code></td><td>POST/GET /jobs — encola peticiones de entrenamiento en SQS.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/routers/models.py</code></td><td>GET /models — lista runs/modelos desde MLflow.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/routers/deployments.py</code></td><td>POST/GET /deployments — crea Deployment + Service de serving.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/routers/inference.py</code></td><td>POST /inference/{nombre} — proxy HTTP hacia el pod de serving.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/core/storage.py</code></td><td>Cliente boto3/S3 sobre MinIO (upload, download, list).</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/core/queue.py</code></td><td>Cliente boto3/SQS sobre LocalStack (send, receive, delete).</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/core/k8s_client.py</code></td><td>Cliente Kubernetes: construye specs de Jobs/Deployments/Services.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/core/registry.py</code></td><td>Cliente MLflow: listar runs y construir model URIs.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/worker/poller.py</code></td><td>Bucle consumer de SQS que lanza los K8s Jobs.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/trainer/train.py</code></td><td>Descarga dataset de MinIO, entrena, logea en MLflow.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/serving/serve.py</code></td><td>Carga el modelo (MODEL_URI) y expone POST /predict.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/ui/app.py</code></td><td>UI Streamlit del flujo completo.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>k8s/*.yaml</code></td><td>Manifiestos: namespace, MinIO, LocalStack, MLflow, API, UI, RBAC, kind.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>scripts/*.ps1</code></td><td>setup, teardown y build + carga de imágenes a kind.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>examples/</code></td><td>Dataset iris, payload de ejemplo y cliente end-to-end.</td><td><span class="badge todo">TODO</span></td></tr>
+      </table>
+    </section>
+
+    <!-- 7. CONCEPTOS K8S -->
+    <section id="conceptos-k8s">
+      <h2>7. Conceptos de Kubernetes aplicados</h2>
+      <div class="grid cols-2">
+        <div class="card"><h3>Job</h3><p style="font-size:.92rem;">Workload que ejecuta un contenedor <strong>hasta completar</strong> y termina (a diferencia de un Deployment, que mantiene procesos vivos para siempre). Ideal para entrenamientos: cada <code>POST /jobs</code> = un Job nuevo. Política <code>restartPolicy: Never</code> y <code>backoffLimit</code> para reintentos controlados.</p></div>
+        <div class="card"><h3>Deployment</h3><p style="font-size:.92rem;">Mantiene N réplicas de un pod corriendo y las <strong>recrea si fallan</strong>. Se usa para la API, la UI y los servings de modelos. Soporta rolling updates: actualizar la versión de un modelo no corta el servicio.</p></div>
+        <div class="card"><h3>Service</h3><p style="font-size:.92rem;">Da una IP/DNS estable a un conjunto de pods (vía <em>labels + selectors</em>). Los servings usan Services ClusterIP: la API los alcanza por nombre DNS interno (<code>serving-mi-modelo.mlaas</code>) sin conocer las IPs de los pods.</p></div>
+        <div class="card"><h3>ConfigMap / Secrets</h3><p style="font-size:.92rem;">Configuración inyectada como variables de entorno: endpoints de MinIO/MLflow/LocalStack (ConfigMap) y credenciales (Secrets). Separan configuración de imagen.</p></div>
+        <div class="card"><h3>RBAC (Role, RoleBinding, ServiceAccount)</h3><p style="font-size:.92rem;">La API corre con su propio ServiceAccount cuyo Role le permite crear <code>jobs</code>, <code>deployments</code> y <code>services</code> solo en <code>mlaas</code>. Es el mecanismo que hace posible un "control plane programático" seguro.</p></div>
+        <div class="card"><h3>Namespace</h3><p style="font-size:.92rem;">Aislamiento lógico: todos los recursos MLaaS viven en <code>mlaas</code>. Facilita borrar todo (<code>kubectl delete namespace mlaas</code>) y limita el alcance de los Roles.</p></div>
+        <div class="card"><h3>PersistentVolumeClaim</h3><p style="font-size:.92rem;">MinIO y MLflow necesitan disco persistente. Un PVC reserva almacenante que sobrevive reinicios de pods (en kind se implementa con <em>local-path provisioner</em> del cluster).</p></div>
+        <div class="card"><h3>kind load docker-image</h3><p style="font-size:.92rem;">kind no ve las imágenes del Docker daemon del host por defecto. Los scripts build-ean localmente y cargan las imágenes al clúster para evitar un registry privado.</p></div>
+      </div>
+    </section>
+
+    <!-- 8. CONCEPTOS MLOPS -->
+    <section id="conceptos-mlops">
+      <h2>8. Conceptos de MLOps aplicados</h2>
+      <div class="grid cols-2">
+        <div class="card"><h3>Model Registry</h3><p style="font-size:.92rem;">Catálogo centralizado de modelos versionados con su linaje: qué dataset, qué hiperparámetros, qué métricas, qué código los produjo. En MLflow se accede con URIs tipo <code>runs:/&lt;run_id&gt;/model</code>.</p></div>
+        <div class="card"><h3>Separación entrenamiento / serving</h3><p style="font-size:.92rem;">El trainer y el serving son imágenes distintas con ciclo de vida distinto: el trainer muere al terminar; el serving vive mientras el modelo esté desplegado. Ambos comparten solo el contrato del modelo en MLflow.</p></div>
+        <div class="card"><h3>Desacoplamiento con colas</h3><p style="font-size:.92rem;">La API nunca entrena: publica un mensaje y responde. Esto permite encolar miles de jobs, reintentar fallos y escalar consumers independientemente de la API.</p></div>
+        <div class="card"><h3>Artefactos en object storage</h3><p style="font-size:.92rem;">Datasets y modelos viven en S3 (MinIO), nunca en el filesystem de los pods. Los pods son <em>stateless</em> y reemplazables.</p></div>
+        <div class="card"><h3>Infraestructura reproducible</h3><p style="font-size:.92rem;">Un comando recrea todo el entorno: scripts idempotentes + manifiestos declarativos + imágenes versionadas.</p></div>
+        <div class="card"><h3>Idempotencia del consumer</h3><p style="font-size:.92rem;">SQS entrega "at-least-once": el poller debe tolerar mensajes duplicados (p. ej. nombrar Jobs de forma determinista por job_id).</p></div>
+      </div>
+    </section>
+
+    <!-- 9. ROADMAP -->
+    <section id="roadmap">
+      <h2>9. Roadmap de desarrollo</h2>
+      <p>Marca el progreso real del proyecto — <strong>se guarda automáticamente en tu navegador</strong> (localStorage). Úsalo como checklist de avance.</p>
+      <div class="progress-bar"><div id="progressFill"></div></div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;"><span id="progressText">0%</span> completado</p>
+      <div id="roadmapList">
+        <div class="roadmap-item" data-id="p0-1"><input type="checkbox" id="p0-1"><label for="p0-1"><span class="phase">Fase 0 — Esqueleto</span>Crear estructura de carpetas y archivos placeholder (42 archivos)</label></div>
+        <div class="roadmap-item" data-id="p1-1"><input type="checkbox" id="p1-1"><label for="p1-1"><span class="phase">Fase 1 — API core</span>Implementar config.py y clientes core (storage, queue, k8s_client, registry)</label></div>
+        <div class="roadmap-item" data-id="p1-2"><input type="checkbox" id="p1-2"><label for="p1-2"><span class="phase">Fase 1 — API core</span>Implementar routers: datasets, jobs, models, deployments, inference</label></div>
+        <div class="roadmap-item" data-id="p1-3"><input type="checkbox" id="p1-3"><label for="p1-3"><span class="phase">Fase 1 — API core</span>Implementar worker/poller.py (consumer SQS → K8s Job)</label></div>
+        <div class="roadmap-item" data-id="p1-4"><input type="checkbox" id="p1-4"><label for="p1-4"><span class="phase">Fase 1 — API core</span>Tests básicos con TestClient + Dockerfile y requirements de la API</label></div>
+        <div class="roadmap-item" data-id="p2-1"><input type="checkbox" id="p2-1"><label for="p2-1"><span class="phase">Fase 2 — Trainer</span>train.py: descargar dataset de MinIO, entrenar RandomForest, logear en MLflow</label></div>
+        <div class="roadmap-item" data-id="p2-2"><input type="checkbox" id="p2-2"><label for="p2-2"><span class="phase">Fase 2 — Trainer</span>Dockerfile del trainer y validar imagen en local</label></div>
+        <div class="roadmap-item" data-id="p3-1"><input type="checkbox" id="p3-1"><label for="p3-1"><span class="phase">Fase 3 — Serving</span>serve.py: cargar modelo por MODEL_URI y exponer /predict</label></div>
+        <div class="roadmap-item" data-id="p3-2"><input type="checkbox" id="p3-2"><label for="p3-2"><span class="phase">Fase 3 — Serving</span>Dockerfile del serving y validar imagen en local</label></div>
+        <div class="roadmap-item" data-id="p4-1"><input type="checkbox" id="p4-1"><label for="p4-1"><span class="phase">Fase 4 — UI</span>UI Streamlit: subir CSV, lanzar job, listar modelos, inferencia</label></div>
+        <div class="roadmap-item" data-id="p5-1"><input type="checkbox" id="p5-1"><label for="p5-1"><span class="phase">Fase 5 — Kubernetes</span>Manifiestos: namespace, MinIO, LocalStack, MLflow (con PVCs)</label></div>
+        <div class="roadmap-item" data-id="p5-2"><input type="checkbox" id="p5-2"><label for="p5-2"><span class="phase">Fase 5 — Kubernetes</span>Manifiestos: API + UI + RBAC + kind-config con puertos</label></div>
+        <div class="roadmap-item" data-id="p5-3"><input type="checkbox" id="p5-3"><label for="p5-3"><span class="phase">Fase 5 — Kubernetes</span>Scripts PowerShell: build-images, setup, teardown</label></div>
+        <div class="roadmap-item" data-id="p6-1"><input type="checkbox" id="p6-1"><label for="p6-1"><span class="phase">Fase 6 — Integración</span>docker-compose.yml para desarrollo local sin kind</label></div>
+        <div class="roadmap-item" data-id="p6-2"><input type="checkbox" id="p6-2"><label for="p6-2"><span class="phase">Fase 6 — Integración</span>examples/: iris.csv completo, training_request.json, test_client.py end-to-end</label></div>
+        <div class="roadmap-item" data-id="p6-3"><input type="checkbox" id="p6-3"><label for="p6-3"><span class="phase">Fase 6 — Integración</span>Verificar flujo completo en kind (setup.ps1 + test_client.py)</label></div>
+        <div class="roadmap-item" data-id="p7-1"><input type="checkbox" id="p7-1"><label for="p7-1"><span class="phase">Fase 7 — Cierre</span>README con instrucciones paso a paso</label></div>
+        <div class="roadmap-item" data-id="p7-2"><input type="checkbox" id="p7-2"><label for="p7-2"><span class="phase">Fase 7 — Cierre</span>Actualizar esta documentación con hallazgos del desarrollo</label></div>
+      </div>
+      <div style="margin-top:.8rem;">
+        <button class="btn" id="resetProgress">🗑️ Reiniciar progreso</button>
+      </div>
+    </section>
+
+    <!-- 10. GLOSARIO -->
+    <section id="glosario">
+      <h2>10. Glosario</h2>
+      <table>
+        <tr><th>Término</th><th>Definición</th></tr>
+        <tr><td><strong>Control plane</strong></td><td>Componente que orquesta (la API); no ejecuta ML en sí, sino que dirige a los ejecutores.</td></tr>
+        <tr><td><strong>Dataset key</strong></td><td>Ruta del objeto dentro del bucket S3 (p. ej. <code>datasets/iris.csv</code>).</td></tr>
+        <tr><td><strong>Artifact</strong></td><td>Archivo producido por un run de MLflow (el modelo serializado, métricas, gráficos).</td></tr>
+        <tr><td><strong>Run</strong></td><td>Ejecución registrada en MLflow con sus parámetros, métricas y artifacts.</td></tr>
+        <tr><td><strong>Model URI</strong></td><td>Identificador para cargar un modelo: <code>runs:/&lt;run_id&gt;/model</code>.</td></tr>
+        <tr><td><strong>Endpoint</strong></td><td>URL HTTP que expone la inferencia de un modelo desplegado.</td></tr>
+        <tr><td><strong>ClusterIP</strong></td><td>Tipo de Service accesible solo dentro del clúster (el caso de los servings).</td></tr>
+        <tr><td><strong>Port-forward</strong></td><td>Túnel local a un pod/Service del clúster; cómo se exponen MinIO, MLflow y la UI a localhost en desarrollo.</td></tr>
+        <tr><td><strong>At-least-once delivery</strong></td><td>Garantía de las colas: un mensaje se entrega mínimo una vez, posiblemente más (por eso la idempotencia importa).</td></tr>
+        <tr><td><strong>Stateless</strong></td><td>Sin estado local: cualquier instancia puede atender cualquier request; el estado vive en S3/BD.</td></tr>
+      </table>
+      <div class="callout ok">
+        <strong>Consejo de estudio:</strong> sigue el orden de las secciones 3 → 4 → 7 → 8. Primero entiende el flujo, luego por qué cada pieza existe, después los mecanismos de Kubernetes que lo hacen posible y por último los principios MLOps que generalizan a cualquier plataforma real (SageMaker, Vertex AI, Azure ML).
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  // ===== Tema oscuro =====
+  const themeBtn = document.getElementById('themeBtn');
+  const savedTheme = localStorage.getItem('mlaas-theme');
+  if (savedTheme === 'dark') applyTheme('dark');
+  themeBtn.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    applyTheme(isDark ? 'light' : 'dark');
+  });
+  function applyTheme(t) {
+    if (t === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '☀️ Tema claro';
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      themeBtn.textContent = '🌙 Tema oscuro';
+    }
+    localStorage.setItem('mlaas-theme', t);
+  }
+
+  // ===== Nav activo al hacer scroll =====
+  const links = document.querySelectorAll('#nav a');
+  const sections = Array.from(links).map(a => document.querySelector(a.getAttribute('href')));
+  window.addEventListener('scroll', () => {
+    let current = 0;
+    sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 120) current = i; });
+    links.forEach((a, i) => a.classList.toggle('active', i === current));
+  });
+
+  // ===== Flujo paso a paso =====
+  document.querySelectorAll('.flow-step').forEach(step => {
+    step.addEventListener('click', () => step.classList.toggle('open'));
+  });
+
+  // ===== Roadmap persistente =====
+  const items = document.querySelectorAll('.roadmap-item');
+  const KEY = 'mlaas-roadmap';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  // Marcar la Fase 0 como hecha: el esqueleto ya existe
+  if (!('p0-1' in saved)) saved['p0-1'] = true;
+  items.forEach(item => {
+    const cb = item.querySelector('input');
+    const id = item.dataset.id;
+    cb.checked = !!saved[id];
+    item.classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => {
+      saved[id] = cb.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      item.classList.toggle('done', cb.checked);
+      updateProgress();
+    });
+  });
+  function updateProgress() {
+    const total = items.length;
+    const done = document.querySelectorAll('.roadmap-item input:checked').length;
+    const pct = Math.round(done / total * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = pct + '% (' + done + '/' + total + ')';
+  }
+  updateProgress();
+  document.getElementById('resetProgress').addEventListener('click', () => {
+    if (confirm('¿Reiniciar todo el progreso del roadmap?')) {
+      localStorage.removeItem(KEY);
+      items.forEach(item => {
+        item.querySelector('input').checked = false;
+        item.classList.remove('done');
+      });
+      updateProgress();
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# Herramientas de tipo / linters
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+.dmypy.json
+
+# ===== Jupyter / notebooks (si se usan para exploración) =====
+.ipynb_checkpoints/
+*.ipynb_meta
+
+# ===== Node (por si la UI evoluciona a SPA) =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ===== ML / datos =====
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.pt
+*.pth
+*.onnx
+mlruns/
+mlartifacts/
+outputs/
+checkpoints/
+wandb/
+data/raw/
+data/processed/
+
+# ===== Secrets y entorno =====
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets/
+!k8s/secrets/           # directorio de manifiestos de secrets (vacíos o con placeholders)
+k8s/secrets/*
+!k8s/secrets/*.example
+
+# ===== IDEs y editores =====
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json.example
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Docker / Kubernetes / kind =====
+*.kubeconfig
+kubeconfig
+*.log
+kind-logs/
+.localstack/
+volume/
+minio-data/
+
+# ===== Sistema operativo =====
+$RECYCLE.BIN/
+System Volume Information/
+
+# ===== Temporal =====
+*.tmp
+*.bak
+*.orig
+tmp/
+temp/
