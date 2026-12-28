@@ -1,1 +1,10 @@
-# TODO: dependencias de la API (fastapi, uvicorn, boto3, kubernetes, mlflow, etc.)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+boto3>=1.35
+pydantic-settings>=2.5
+
+# Testing
+pytest>=8.3
+
+# Dev (lint)
+ruff>=0.7
