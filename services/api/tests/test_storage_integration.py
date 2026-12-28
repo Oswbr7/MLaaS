@@ -9,7 +9,6 @@ import io
 import uuid
 
 import pytest
-
 from app.config import get_settings
 from app.core import storage
 

@@ -1,0 +1,27 @@
+[project]
+name = "mlaas-api"
+version = "0.1.0"
+description = "API del control plane de MLaaS"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["services/api"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort (orden de imports)
+    "UP",  # pyupgrade
+    "B",   # bugbear (errores comunes)
+    "BLE", # blind except
+]
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: tests que requieren servicios externos (MinIO, LocalStack, K8s)",
+]
+testpaths = ["tests"]
