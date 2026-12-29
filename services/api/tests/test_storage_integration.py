@@ -1,8 +1,8 @@
-"""Test de integración contra un MinIO real.
+"""Test de integración contra un servicio S3 real (LocalStack o MinIO).
 
-Requiere un MinIO accesible (los valores por defecto apuntan a
-http://localhost:9000 con minioadmin/minioadmin, igual que el service
-container del CI). Si MinIO no responde, el test se omite (skip).
+Requiere un endpoint S3 accesible (valores por defecto: http://localhost:4566,
+las credenciales por defecto test/test son las de LocalStack). Si no responde,
+el test se omite (skip). El CI usa el mismo patrón con un service container.
 """
 
 import io
@@ -36,7 +36,7 @@ def bucket(s3_client):
     s3_client.delete_bucket(Bucket=name)
 
 
-def test_flujo_completo_sobre_minio_real(s3_client, tmp_path, bucket):
+def test_flujo_completo_sobre_s3_real(s3_client, tmp_path, bucket):
     key = "datasets/iris.csv"
     contenido = b"sepal_length,species\n5.1,setosa\n"
 

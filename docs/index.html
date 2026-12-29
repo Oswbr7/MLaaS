@@ -379,7 +379,7 @@
 
           <!-- MinIO -->
           <rect x="480" y="330" width="200" height="70" rx="10" fill="var(--code-bg)" stroke="var(--border)"/>
-          <text x="580" y="360" text-anchor="middle" class="svg-label" font-size="13" font-weight="600" fill="var(--text)">MinIO (S3 simulado)</text>
+          <text x="580" y="360" text-anchor="middle" class="svg-label" font-size="13" font-weight="600" fill="var(--text)">LocalStack (S3 simulado)</text>
           <text x="580" y="380" text-anchor="middle" class="svg-label" font-size="11" fill="var(--muted)">datasets + artifacts</text>
 
           <!-- Flechas -->
@@ -458,17 +458,18 @@
       </details>
 
       <details class="decision">
-        <summary>🗄️ MinIO + LocalStack como "nube simulada"</summary>
+        <summary>🗄️ S3 simulado con LocalStack — pivote desde MinIO (hallazgo en desarrollo)</summary>
         <div class="body">
           <div class="dec-label">Contexto</div>
           <p>Sin cuenta de AWS, se necesita simular S3 (almacenamiento de datasets/artifacts) y SQS (cola de jobs) con APIs compatibles.</p>
-          <div class="dec-label">Alternativas</div>
-          <ul><li><strong>Solo MinIO:</strong> más ligero, pero sin cola de mensajería — habría que usar Redis/RabbitMQ, rompiendo la paridad con AWS.</li>
-          <li><strong>Solo LocalStack:</strong> incluye S3 y SQS, pero su S3 es menos estable para objetos grandes en el tier gratuito.</li></ul>
-          <div class="dec-label">Decisión</div>
-          <p><strong>MinIO</strong> para S3 (datasets y artifacts, objetos potencialmente grandes) + <strong>LocalStack</strong> solo para SQS (cola de jobs).</p>
+          <div class="dec-label">Decisión original</div>
+          <p><strong>MinIO</strong> para S3 + <strong>LocalStack</strong> solo para SQS, porque MinIO era el S3-compatible local más fiable y las versiones recientes de LocalStack eran las únicas con SQS.</p>
+          <div class="dec-label">⚠️ Hallazgo durante el desarrollo (Commit 4-fix)</div>
+          <p><strong>MinIO retiró sus imágenes públicas de Docker Hub y Quay</strong>: <code>docker pull minio/minio</code> falla con <em>"pull access denied"</em> tanto en máquinas corporativas como en runners oficiales de GitHub (la API de Docker Hub devuelve 404 en <code>minio/minio</code>). Sin cuenta de MinIO no es posible usarlo.</p>
+          <div class="dec-label">Decisión revisada</div>
+          <p><strong>LocalStack 3.0 (community, versión fijada)</strong> para S3 <em>y</em> SQS. La 3.x es la última versión community sin licencia obligatoria; las versiones 2025+ exigen <code>LOCALSTACK_AUTH_TOKEN</code> incluso para servicios básicos.</p>
           <div class="dec-label">Justificación y trade-offs</div>
-          <p>MinIO es el S3-compatible más fiable y rápido localmente. LocalStack da una API SQS real para practicar el patrón <em>producer/consumer</em> con boto3. Ambos usan el SDK oficial de AWS, así que migrar a la nube real solo cambia endpoints y credenciales (<em>cloud-agnostic por diseño</em>). Trade-off: dos servicios a mantener en lugar de uno.</p>
+          <p>Un solo servicio simula toda la "nube" (S3 + SQS), simplificando manifiestos k8s y CI. El código no cambia: sigue usando boto3 con <code>endpoint_url</code>, así que el contrato <em>cloud-agnostic</em> se mantiene y migrar a AWS real solo cambia endpoints/credenciales. Trade-off: LocalStack es más pesado que MinIO para S3 puro, y quedamos atados a una versión fijada hasta evaluar alternativas (p. ej. <code>moto</code> server, MinIO con credenciales propias, o ceph/rclone).</p>
         </div>
       </details>
 
@@ -557,7 +558,7 @@
         <div class="card"><strong>⚡ FastAPI</strong><p style="color:var(--muted);font-size:.9rem;">API REST del control plane. Validación Pydantic + OpenAPI auto.</p></div>
         <div class="card"><strong>🐳 Docker</strong><p style="color:var(--muted);font-size:.9rem;">Empaquetado de los 4 servicios (api, trainer, serving, ui).</p></div>
         <div class="card"><strong>☸️ Kubernetes + kind</strong><p style="color:var(--muted);font-size:.9rem;">Orquestación. Jobs de training, Deployments de serving, Services.</p></div>
-        <div class="card"><strong>🗄️ MinIO</strong><p style="color:var(--muted);font-size:.9rem;">S3-compatible local. Buckets: datasets y artifacts de MLflow.</p></div>
+        <div class="card"><strong>🗄️ LocalStack 3.0 (S3 + SQS)</strong><p style="color:var(--muted);font-size:.9rem;">Nube AWS simulada local. S3: datasets y artifacts. SQS: cola de jobs. (Pivote desde MinIO: retiró sus imágenes públicas).</p></div>
         <div class="card"><strong>📨 LocalStack</strong><p style="color:var(--muted);font-size:.9rem;">SQS simulado. Cola de jobs entre API y worker poller.</p></div>
         <div class="card"><strong>📦 MLflow</strong><p style="color:var(--muted);font-size:.9rem;">Tracking de experimentos y model registry.</p></div>
         <div class="card"><strong>🧠 scikit-learn</strong><p style="color:var(--muted);font-size:.9rem;">Entrenamiento (RandomForest) y serialización del modelo.</p></div>
