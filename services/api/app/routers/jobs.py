@@ -1,8 +1,8 @@
-"""Endpoints para encolar trabajos de entrenamiento.
+"""Endpoints para encolar y consultar trabajos de entrenamiento.
 
-Patrón desacoplado: el endpoint solo valida y publica en SQS, respondiendo
-202 Accepted. El procesamiento real (crear el K8s Job) lo hace el worker
-poller consumiendo la cola (ver app/worker/poller.py).
+Patrón desacoplado: POST /jobs solo valida y publica en SQS (202 Accepted).
+El worker poller (app/worker/poller.py) consume la cola y crea los Jobs de
+Kubernetes; GET /jobs/{id} consulta el estado real del Job por su label.
 """
 
 import uuid
@@ -12,13 +12,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
-from app.core import queue
+from app.core import k8s_client, queue
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
-# Estado simulado en memoria: el tracking real contra los Jobs de K8s
-# llega cuando exista el worker poller (Commit 4). No persiste entre
-# reinicios de la API ni entre réplicas: es aceptable para el esqueleto.
+# Estado en memoria de los jobs recién encolados (aún no consumidos por el
+# poller, así que no existen en Kubernetes). Una vez el poller crea el Job,
+# el estado real lo da Kubernetes y este dict solo sirve de fallback.
 JOB_STATUS: dict[str, str] = {}
 
 
@@ -47,6 +47,11 @@ def get_job_queue() -> tuple[Any, str]:
     return client, queue_url
 
 
+def get_batch_api() -> Any:
+    """Dependencia FastAPI: cliente de la API batch de Kubernetes."""
+    return k8s_client.get_k8s_client()
+
+
 @router.post("", status_code=202, response_model=TrainingJobResponse)
 def create_job(
     payload: TrainingJobRequest,
@@ -65,10 +70,16 @@ def create_job(
 
 
 @router.get("/{job_id}", response_model=TrainingJobResponse)
-def get_job(job_id: str) -> TrainingJobResponse:
-    """Estado de un job. Simulado (en memoria) hasta que el poller registre
-    el estado real consultando los Jobs de Kubernetes."""
-    status = JOB_STATUS.get(job_id)
+def get_job(
+    job_id: str,
+    batch_api: Any = Depends(get_batch_api),
+    settings: Settings = Depends(get_settings),
+) -> TrainingJobResponse:
+    """Estado del job: el real desde Kubernetes (Job creado por el poller) o,
+    como fallback, 'queued' si aún no fue consumido de la cola."""
+    status = k8s_client.get_job_status(batch_api, settings.k8s_namespace, job_id)
+    if status is None:
+        status = JOB_STATUS.get(job_id)
     if status is None:
         raise HTTPException(status_code=404, detail=f"Job {job_id} no encontrado")
     return TrainingJobResponse(job_id=job_id, status=status)

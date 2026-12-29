@@ -20,6 +20,10 @@ select = [
     "BLE", # blind except
 ]
 
+# Depends(...) es el idioma estándar de FastAPI para inyección de dependencias
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
 [tool.pytest.ini_options]
 markers = [
     "integration: tests que requieren servicios externos (MinIO, LocalStack, K8s)",

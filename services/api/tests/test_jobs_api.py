@@ -14,9 +14,14 @@ _fake_client = MagicMock()
 _fake_client.send_message.return_value = {"MessageId": "fake-message-id"}
 FAKE_QUEUE = (_fake_client, "http://fake/queue")
 
+# Simula un clúster sin Jobs: GET /jobs/{id} cae al fallback en memoria.
+_empty_batch = MagicMock()
+_empty_batch.list_namespaced_job.return_value = MagicMock(items=[])
+
 
 def _client() -> TestClient:
     app.dependency_overrides[jobs.get_job_queue] = lambda: FAKE_QUEUE
+    app.dependency_overrides[jobs.get_batch_api] = lambda: _empty_batch
     return TestClient(app)
 
 
@@ -74,6 +79,20 @@ def test_get_job_existente_devuelve_estado_queued():
     response = client.get(f"/jobs/{created['job_id']}")
     assert response.status_code == 200
     assert response.json() == {"job_id": created["job_id"], "status": "queued", "message_id": None}
+
+
+def test_get_job_prioriza_el_estado_de_kubernetes():
+    job = MagicMock()
+    job.status.succeeded = 1
+    batch = MagicMock()
+    batch.list_namespaced_job.return_value = MagicMock(items=[job])
+    app.dependency_overrides[jobs.get_job_queue] = lambda: FAKE_QUEUE
+    app.dependency_overrides[jobs.get_batch_api] = lambda: batch
+    client = TestClient(app)
+
+    response = client.get("/jobs/cualquiera")
+    assert response.status_code == 200
+    assert response.json()["status"] == "completed"
 
 
 def test_get_job_inexistente_devuelve_404():
