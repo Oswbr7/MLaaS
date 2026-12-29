@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     sqs_endpoint: str = "http://localstack:4566"
     sqs_queue_name: str = "mlaas-jobs"
     aws_region: str = "us-east-1"
+    aws_access_key: str = "test"
+    aws_secret_key: str = "test"
 
     # MLflow
     mlflow_tracking_uri: str = "http://mlflow:5000"
