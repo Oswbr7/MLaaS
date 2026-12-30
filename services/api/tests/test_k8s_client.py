@@ -37,6 +37,8 @@ def test_spec_contiene_env_vars_y_politicas(monkeypatch):
     assert '"n_estimators": 100' in env["HYPERPARAMS"]
     # Las variables MLAAS_* del entorno se heredan al Job
     assert env["MLAAS_MLFLOW_TRACKING_URI"] == "http://mlflow:5000"
+    # Imagen local (kind load): nunca forzar pull contra un registry
+    assert spec.spec.template.spec.containers[0].image_pull_policy == "IfNotPresent"
 
     assert spec.spec.template.spec.restart_policy == "Never"
     assert spec.spec.backoff_limit == 1

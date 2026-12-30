@@ -74,6 +74,9 @@ def build_training_job_spec(job_id: str, message: dict[str, Any]) -> client.V1Jo
     container = client.V1Container(
         name="trainer",
         image="mlaas-trainer:latest",
+        # IfNotPresent: con tag :latest K8s usaria pullPolicy Always y fallaria
+        # al no existir la imagen en un registry (imagenes cargadas con kind load)
+        image_pull_policy="IfNotPresent",
         env=env,
     )
     return client.V1Job(
