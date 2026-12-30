@@ -575,22 +575,23 @@
       <p>Mapa de cada archivo a su responsabilidad y su estado actual de desarrollo:</p>
       <table>
         <tr><th>Ruta</th><th>Responsabilidad</th><th>Estado</th></tr>
-        <tr><td><code>services/api/app/main.py</code></td><td>Entrypoint FastAPI: registra routers y arranca el poller.</td><td><span class="badge todo">TODO</span></td></tr>
-        <tr><td><code>services/api/app/config.py</code></td><td>Configuración por variables de entorno (endpoints, credenciales).</td><td><span class="badge todo">TODO</span></td></tr>
-        <tr><td><code>services/api/app/routers/datasets.py</code></td><td>POST/GET /datasets — subida y listado de CSVs en MinIO.</td><td><span class="badge todo">TODO</span></td></tr>
-        <tr><td><code>services/api/app/routers/jobs.py</code></td><td>POST/GET /jobs — encola peticiones de entrenamiento en SQS.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/main.py</code></td><td>Entrypoint FastAPI: registra routers y arranca el poller en thread (lifespan).</td><td><span class="badge done">HECHO</span></td></tr>
+        <tr><td><code>services/api/app/config.py</code></td><td>Configuración por variables de entorno (endpoints, credenciales).</td><td><span class="badge done">HECHO</span></td></tr>
+        <tr><td><code>services/api/app/routers/datasets.py</code></td><td>POST/GET /datasets — subida y listado de CSVs en S3.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/routers/jobs.py</code></td><td>POST/GET /jobs — encola en SQS (202) y consulta estado real del Job en K8s por label.</td><td><span class="badge done">HECHO</span></td></tr>
         <tr><td><code>services/api/app/routers/models.py</code></td><td>GET /models — lista runs/modelos desde MLflow.</td><td><span class="badge todo">TODO</span></td></tr>
         <tr><td><code>services/api/app/routers/deployments.py</code></td><td>POST/GET /deployments — crea Deployment + Service de serving.</td><td><span class="badge todo">TODO</span></td></tr>
         <tr><td><code>services/api/app/routers/inference.py</code></td><td>POST /inference/{nombre} — proxy HTTP hacia el pod de serving.</td><td><span class="badge todo">TODO</span></td></tr>
-        <tr><td><code>services/api/app/core/storage.py</code></td><td>Cliente boto3/S3 sobre MinIO (upload, download, list).</td><td><span class="badge todo">TODO</span></td></tr>
-        <tr><td><code>services/api/app/core/queue.py</code></td><td>Cliente boto3/SQS sobre LocalStack (send, receive, delete).</td><td><span class="badge todo">TODO</span></td></tr>
-        <tr><td><code>services/api/app/core/k8s_client.py</code></td><td>Cliente Kubernetes: construye specs de Jobs/Deployments/Services.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/core/storage.py</code></td><td>Cliente boto3/S3 (upload, download, list, delete) — verificado con S3 real.</td><td><span class="badge done">HECHO</span></td></tr>
+        <tr><td><code>services/api/app/core/queue.py</code></td><td>Cliente boto3/SQS sobre LocalStack (ensure idempotente, send, receive, delete).</td><td><span class="badge done">HECHO</span></td></tr>
+        <tr><td><code>services/api/app/core/k8s_client.py</code></td><td>Cliente Kubernetes: builder de Jobs deterministas e idempotentes + consulta de estado.</td><td><span class="badge done">HECHO</span></td></tr>
         <tr><td><code>services/api/app/core/registry.py</code></td><td>Cliente MLflow: listar runs y construir model URIs.</td><td><span class="badge todo">TODO</span></td></tr>
-        <tr><td><code>services/api/app/worker/poller.py</code></td><td>Bucle consumer de SQS que lanza los K8s Jobs.</td><td><span class="badge todo">TODO</span></td></tr>
-        <tr><td><code>services/trainer/train.py</code></td><td>Descarga dataset de MinIO, entrena, logea en MLflow.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>services/api/app/worker/poller.py</code></td><td>Consumer SQS → crea K8s Jobs; poison messages descartados; at-least-once.</td><td><span class="badge done">HECHO</span></td></tr>
+        <tr><td><code>services/api/Dockerfile</code></td><td>Imagen de la API (python:3.13-slim, healthcheck nativo, sin tests).</td><td><span class="badge done">HECHO</span></td></tr>
+        <tr><td><code>services/trainer/train.py</code></td><td>Descarga dataset de S3, entrena, logea en MLflow.</td><td><span class="badge todo">TODO</span></td></tr>
         <tr><td><code>services/serving/serve.py</code></td><td>Carga el modelo (MODEL_URI) y expone POST /predict.</td><td><span class="badge todo">TODO</span></td></tr>
         <tr><td><code>services/ui/app.py</code></td><td>UI Streamlit del flujo completo.</td><td><span class="badge todo">TODO</span></td></tr>
-        <tr><td><code>k8s/*.yaml</code></td><td>Manifiestos: namespace, MinIO, LocalStack, MLflow, API, UI, RBAC, kind.</td><td><span class="badge todo">TODO</span></td></tr>
+        <tr><td><code>k8s/*.yaml</code></td><td>Manifiestos: namespace, LocalStack, MLflow, API, UI, RBAC, kind.</td><td><span class="badge todo">TODO</span></td></tr>
         <tr><td><code>scripts/*.ps1</code></td><td>setup, teardown y build + carga de imágenes a kind.</td><td><span class="badge todo">TODO</span></td></tr>
         <tr><td><code>examples/</code></td><td>Dataset iris, payload de ejemplo y cliente end-to-end.</td><td><span class="badge todo">TODO</span></td></tr>
       </table>

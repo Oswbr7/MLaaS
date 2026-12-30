@@ -1,0 +1,7 @@
+# Contexto de build minimo: solo lo necesario para la imagen
+.venv/
+tests/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
